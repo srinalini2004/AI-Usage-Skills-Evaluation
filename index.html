@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FlowTime – AI-Powered Daily Time Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="styles.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-50">
+  <div class="gradient-bg pointer-events-none"></div>
+
+  <main class="relative z-10 flex flex-col min-h-screen">
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/70 backdrop-blur">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="h-9 w-9 rounded-2xl bg-gradient-to-tr from-indigo-500 via-sky-400 to-emerald-400 flex items-center justify-center text-lg font-semibold shadow-lg shadow-indigo-500/40">
+            ⏱
+          </div>
+          <div class="leading-tight">
+            <div class="font-semibold text-lg tracking-tight">FlowTime</div>
+            <div class="text-xs text-slate-400">AI-assisted daily time analytics</div>
+          </div>
+        </div>
+        <div id="navAuth" class="flex items-center gap-3 text-sm">
+          <span id="navUserEmail" class="hidden px-3 py-1 rounded-full bg-slate-900/70 border border-slate-700/60 text-slate-200 text-xs md:text-sm"></span>
+          <button id="logoutBtn" class="hidden px-3 py-1 rounded-full bg-slate-50 text-slate-900 text-xs md:text-sm font-medium hover:bg-slate-200 active:scale-95 transition">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section id="authSection" class="flex-1 flex items-center justify-center px-4 py-10">
+      <div class="max-w-5xl w-full grid gap-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center">
+        <div class="space-y-6">
+          <div class="inline-flex items-center gap-2 rounded-full bg-slate-900/70 border border-indigo-500/40 px-3 py-1 text-xs tracking-tight text-indigo-200 shadow shadow-indigo-500/20">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Built with Firebase, Charts and AI tooling
+          </div>
+          <h1 class="text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-slate-50">
+            Turn your <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400">24 hours</span> into clear insights.
+          </h1>
+          <p class="text-sm md:text-base text-slate-300 max-w-xl">
+            Log every minute once, analyse your day forever. FlowTime helps you see exactly where your time goes, with a clean dashboard and mindful visuals.
+          </p>
+          <div class="grid gap-3 text-xs text-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="badge-dot bg-emerald-400"></span>
+              <span>Secure login with Firebase Authentication</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="badge-dot bg-sky-400"></span>
+              <span>Track up to 1440 minutes per day with live remaining time</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="badge-dot bg-indigo-400"></span>
+              <span>Visual analytics with category breakdowns and charts</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-6 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold">Sign in to start tracking</h2>
+            <span class="text-[11px] uppercase tracking-wide text-slate-400 bg-slate-900 px-2 py-1 rounded-full border border-slate-700/80">
+              Today’s focus
+            </span>
+          </div>
+
+          <div class="flex rounded-full bg-slate-900/70 p-1 text-xs">
+            <button id="signinTab" class="flex-1 rounded-full px-3 py-1.5 text-center font-medium bg-slate-800 text-slate-50 transition">
+              Sign in
+            </button>
+            <button id="signupTab" class="flex-1 rounded-full px-3 py-1.5 text-center font-medium text-slate-400 hover:text-slate-50 transition">
+              Create account
+            </button>
+          </div>
+
+          <form id="authForm" class="space-y-4">
+            <div class="space-y-2">
+              <label class="block text-xs font-medium text-slate-300">Email</label>
+              <input id="authEmail" type="email" required class="input-field" placeholder="you@example.com">
+            </div>
+            <div class="space-y-2">
+              <label class="block text-xs font-medium text-slate-300">Password</label>
+              <input id="authPassword" type="password" required minlength="6" class="input-field" placeholder="••••••••">
+            </div>
+            <div id="authError" class="text-xs text-rose-400 min-h-[1.25rem]"></div>
+            <button type="submit" id="authSubmitBtn" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 px-4 py-2.5 text-sm font-medium shadow-lg shadow-indigo-500/40 hover:brightness-110 active:scale-95 transition">
+              <span id="authSubmitLabel">Sign in</span>
+              <span id="authSubmitSpinner" class="hidden h-4 w-4 border-2 border-slate-100/80 border-t-transparent rounded-full animate-spin"></span>
+            </button>
+          </form>
+
+          <div class="flex items-center gap-3 text-[11px] text-slate-400">
+            <div class="flex-1 h-px bg-slate-800"></div>
+            <span>or continue with</span>
+            <div class="flex-1 h-px bg-slate-800"></div>
+          </div>
+
+          <button id="googleBtn" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900/80 border border-slate-700/80 px-4 py-2.5 text-xs font-medium hover:bg-slate-900 transition">
+            <span class="h-5 w-5 rounded bg-white flex items-center justify-center text-[13px]">G</span>
+            <span>Sign in with Google</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="appSection" class="hidden flex-1 px-4 py-6 md:py-8">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-2">
+            <h2 class="text-xl md:text-2xl font-semibold tracking-tight">
+              Plan, log, analyse. One day at a time.
+            </h2>
+            <p class="text-xs md:text-sm text-slate-400 max-w-xl">
+              Pick a date, log your activities in minutes, then tap Analyse to unlock a rich snapshot of how your 24 hours unfolded.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-2">
+              <span class="text-xs text-slate-400">Tracking date</span>
+              <input id="datePicker" type="date" class="text-xs rounded-lg bg-slate-950/70 border border-slate-700 px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            </div>
+            <button id="analyseBtn" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 px-4 py-2 text-xs md:text-sm font-medium shadow shadow-emerald-500/40 hover:brightness-110 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              <span>Analyse day</span>
+              <span class="text-base">📊</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.1fr)] items-start">
+          <section class="glass-card p-4 md:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-sm md:text-base font-semibold flex items-center gap-2">
+                Today’s activity log
+                <span class="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] text-slate-400 border border-slate-700/70">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                  Live minutes validation
+                </span>
+              </h3>
+              <span id="remainingLabel" class="text-[11px] rounded-full border border-slate-700 bg-slate-900/60 px-3 py-1 text-slate-300">
+                Remaining: 1440 min
+              </span>
+            </div>
+
+            <form id="activityForm" class="grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.6fr)] gap-3 md:gap-2.5 items-end">
+              <input type="hidden" id="activityId">
+              <div class="space-y-1.5">
+                <label class="text-[11px] text-slate-300 font-medium">Activity title</label>
+                <input id="activityTitle" required class="input-field text-xs" placeholder="Deep work, Sleep, Gym, Netflix...">
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-[11px] text-slate-300 font-medium">Category</label>
+                <select id="activityCategory" class="input-field text-xs">
+                  <option value="Work">Work</option>
+                  <option value="Study">Study</option>
+                  <option value="Sleep">Sleep</option>
+                  <option value="Exercise">Exercise</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Family">Family</option>
+                  <option value="Chores">Chores</option>
+                  <option value="Commute">Commute</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="flex gap-2">
+                <div class="flex-1 space-y-1.5">
+                  <label class="text-[11px] text-slate-300 font-medium">Duration (min)</label>
+                  <input id="activityMinutes" type="number" min="1" required class="input-field text-xs" placeholder="e.g. 90">
+                </div>
+                <button type="submit" id="saveActivityBtn" class="self-end inline-flex items-center justify-center gap-1 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium px-3 py-2 shadow shadow-slate-50/30 hover:bg-slate-200 active:scale-95 transition whitespace-nowrap">
+                  <span id="saveActivityLabel">Add</span>
+                </button>
+              </div>
+            </form>
+
+            <div id="activityError" class="text-[11px] text-rose-400 min-h-[1.1rem]"></div>
+
+            <div class="rounded-2xl border border-slate-800/90 bg-slate-950/60 max-h-[320px] overflow-y-auto custom-scroll">
+              <table class="min-w-full text-xs">
+                <thead class="sticky top-0 z-10 bg-slate-950/95 border-b border-slate-800/80">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-medium text-slate-400">Activity</th>
+                    <th class="px-3 py-2 text-left font-medium text-slate-400">Category</th>
+                    <th class="px-3 py-2 text-right font-medium text-slate-400">Minutes</th>
+                    <th class="px-2 py-2 text-right font-medium text-slate-400"></th>
+                  </tr>
+                </thead>
+                <tbody id="activitiesTableBody" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+              <div id="noActivitiesRow" class="text-[11px] text-slate-400 text-center py-4 hidden">
+                No activities logged for this date yet. Start by adding your first one above.
+              </div>
+            </div>
+          </section>
+
+          <section id="dashboardSection" class="glass-card p-4 md:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-sm md:text-base font-semibold flex items-center gap-2">
+                Daily analytics
+                <span class="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] text-slate-400 border border-slate-700/70">
+                  <span>AI-ready insights</span>
+                </span>
+              </h3>
+              <span id="dashboardDateLabel" class="text-[11px] text-slate-300 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800">
+                Pick a date and tap Analyse
+              </span>
+            </div>
+
+            <div id="dashboardNoData" class="flex flex-col items-center justify-center text-center py-10 gap-4">
+              <div class="relative">
+                <div class="h-20 w-20 rounded-3xl bg-slate-900/90 border border-dashed border-slate-700 flex items-center justify-center">
+                  <span class="text-3xl">🌱</span>
+                </div>
+                <div class="absolute -bottom-2 -right-2 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  No data yet
+                </div>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm md:text-base font-medium text-slate-100">No data available for this day</p>
+                <p class="text-xs md:text-sm text-slate-400 max-w-sm mx-auto">
+                  Start logging your activities on the left. Once you add time for this date, tap Analyse to see a complete breakdown of your 24 hours.
+                </p>
+              </div>
+              <button class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-[11px] text-slate-200 hover:bg-slate-800/80 transition">
+                <span>Log my first activity</span>
+                <span>✨</span>
+              </button>
+            </div>
+
+            <div id="dashboardContent" class="hidden space-y-4">
+              <div class="grid grid-cols-3 gap-3 text-xs">
+                <div class="stat-card">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Total time</span>
+                    <span class="text-[11px] text-slate-500">hours</span>
+                  </div>
+                  <div class="mt-1 text-lg font-semibold" id="statTotalHours">0.0</div>
+                </div>
+                <div class="stat-card">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Categories</span>
+                    <span class="text-[11px] text-slate-500">unique</span>
+                  </div>
+                  <div class="mt-1 text-lg font-semibold" id="statCategories">0</div>
+                </div>
+                <div class="stat-card">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Activities</span>
+                    <span class="text-[11px] text-slate-500">entries</span>
+                  </div>
+                  <div class="mt-1 text-lg font-semibold" id="statActivities">0</div>
+                </div>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-2xl border border-slate-800/90 bg-slate-950/80 p-3">
+                  <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs font-medium text-slate-200">Time per category</h4>
+                    <span class="text-[10px] text-slate-500">Pie view</span>
+                  </div>
+                  <canvas id="categoryPie"></canvas>
+                </div>
+                <div class="rounded-2xl border border-slate-800/90 bg-slate-950/80 p-3">
+                  <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs font-medium text-slate-200">Activities by duration</h4>
+                    <span class="text-[10px] text-slate-500">Bar view</span>
+                  </div>
+                  <canvas id="activityBar"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-slate-800/90 bg-slate-950/80 p-3 space-y-2 text-[11px] text-slate-200">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium">Timeline highlight</span>
+                  <span id="timelineTotalLabel" class="text-slate-400"></span>
+                </div>
+                <div id="timelineChips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
